@@ -1,118 +1,295 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>全格式图片转换器</title>
-    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.umd.js"></script>
+    <title>Universal Image Converter</title>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.3/dist/heic2any.min.js"></script>
     <style>
         :root {
-            --primary-color: #4f46e5;
-            --primary-hover: #4338ca;
-            --bg-color: #f3f4f6;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg: #f8fafc;
             --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border-radius: 12px;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --border-active: #6366f1;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 30px -5px rgba(0,0,0,0.08);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            margin: 0;
-            padding: 20px;
+            padding: 24px;
+            line-height: 1.5;
         }
+
         .converter-card {
             background: var(--card-bg);
-            padding: 40px;
-            border-radius: var(--border-radius);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 48px 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             width: 100%;
-            max-width: 500px;
+            max-width: 520px;
             text-align: center;
         }
-        h1 { margin-top: 0; font-size: 24px; margin-bottom: 8px; }
-        p.subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 30px; }
-        .upload-area {
-            border: 2px dashed #d1d5db;
-            border-radius: var(--border-radius);
-            padding: 40px 20px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-bottom: 20px;
-            position: relative;
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+            color: var(--text-primary);
         }
-        .upload-area:hover, .upload-area.dragover { border-color: var(--primary-color); background-color: #eef2ff; }
-        .upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-        .preview-container { margin: 20px 0; display: none; }
-        .preview-container img { max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .controls { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
-        .control-group { display: flex; align-items: center; justify-content: space-between; text-align: left; }
-        .control-group label { font-size: 14px; font-weight: 500; }
-        select, input[type="range"] { padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d5db; outline: none; width: 60%; }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 48px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 24px;
+            position: relative;
+            background: var(--bg);
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--border-active);
+            background-color: var(--primary-light);
+        }
+
+        .upload-area input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+
+        .upload-area:hover .upload-icon { color: var(--primary); transform: translateY(-2px); }
+
+        .upload-text { color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .upload-hint { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+
+        /* Preview */
+        .preview-container {
+            margin: 0 0 24px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            object-fit: contain;
+        }
+
+        /* Controls */
+        .controls { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            padding: 0 4px;
+        }
+
+        .control-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        select {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border);
+            outline: none;
+            width: 62%;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+
+        .quality-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 62%;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .quality-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 36px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Button */
         button {
-            background-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
             color: white;
             border: none;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 16px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: var(--transition);
             width: 100%;
+            letter-spacing: 0.01em;
+            position: relative;
+            overflow: hidden;
         }
-        button:hover:not(:disabled) { background-color: var(--primary-hover); }
-        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
-        .quality-wrapper { display: flex; align-items: center; gap: 10px; width: 60%; }
-        .quality-value { font-size: 12px; color: var(--text-muted); min-width: 30px; }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+        }
+
+        button:active:not(:disabled) { transform: translateY(0); }
+        button:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        /* Status */
+        .status-msg {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 14px;
+            min-height: 20px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .status-msg.success { color: #16a34a; }
+        .status-msg.error { color: #dc2626; }
+
+        /* Disabled quality group visual */
+        .control-group.disabled { opacity: 0.45; pointer-events: none; }
+
+        @media (max-width: 480px) {
+            .converter-card { padding: 32px 24px; }
+            h1 { font-size: 22px; }
+            .control-group { flex-direction: column; align-items: flex-start; gap: 8px; }
+            select, .quality-wrapper { width: 100%; }
+        }
     </style>
 </head>
 <body>
 
     <div class="converter-card">
-        <h1>全格式图片转换器</h1>
-        <p class="subtitle">支持标准 BMP 与多尺寸 ICO 生成，纯本地处理</p>
+        <h1>Image Converter</h1>
+        <p class="subtitle">JPEG · PNG · WEBP · AVIF · BMP · ICO · SVG — All processing done locally</p>
 
         <div class="upload-area" id="uploadArea">
-            <input type="file" id="fileInput" accept="image/*, .heic, .heif">
+            <input type="file" id="fileInput" accept="image/*,.heic,.heif,.svg">
             <div>
-                <svg style="width: 40px; height: 40px; color: #9ca3af; margin-bottom: 10px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <p style="margin: 0; color: #6b7280; font-size: 14px;">点击或拖拽图片到此处</p>
+                <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <p class="upload-text">Click or drag an image here</p>
+                <p class="upload-hint">Supports JPEG, PNG, WEBP, AVIF, BMP, ICO, SVG, HEIC</p>
             </div>
         </div>
 
         <div class="preview-container" id="previewContainer">
-            <img id="previewImage" src="" alt="预览">
+            <img id="previewImage" src="" alt="Preview">
         </div>
 
         <div class="controls">
             <div class="control-group">
-                <label for="formatSelect">目标格式</label>
+                <label for="formatSelect">Target Format</label>
                 <select id="formatSelect">
-                    <option value="image/jpeg">JPG</option>
+                    <option value="image/jpeg">JPEG (JPG)</option>
                     <option value="image/png">PNG</option>
                     <option value="image/webp">WEBP</option>
                     <option value="image/avif">AVIF</option>
                     <option value="image/bmp">BMP</option>
                     <option value="image/x-icon">ICO</option>
+                    <option value="image/svg+xml">SVG</option>
                 </select>
             </div>
 
             <div class="control-group" id="qualityGroup">
-                <label for="qualityRange">压缩质量</label>
+                <label for="qualityRange">Quality</label>
                 <div class="quality-wrapper">
-                    <input type="range" id="qualityRange" min="0.1" max="1" step="0.1" value="0.9">
+                    <input type="range" id="qualityRange" min="0.1" max="1" step="0.05" value="0.9">
                     <span class="quality-value" id="qualityValue">90%</span>
                 </div>
             </div>
         </div>
 
-        <button id="convertBtn" disabled style="margin-top: 20px;">转换并下载</button>
+        <button id="convertBtn" disabled>Convert & Download</button>
+        <div class="status-msg" id="statusMsg"></div>
     </div>
 
     <script>
@@ -125,33 +302,56 @@
         const qualityValue = document.getElementById('qualityValue');
         const qualityGroup = document.getElementById('qualityGroup');
         const convertBtn = document.getElementById('convertBtn');
+        const statusMsg = document.getElementById('statusMsg');
 
         let currentFile = null;
         let isHeic = false;
+        let convertedPreviewBlob = null;
 
-        // --- 基础事件绑定 ---
+        // --- Drag & Drop Events ---
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
             uploadArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
         });
-        ['dragenter', 'dragover'].forEach(eventName => uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false));
-        ['dragleave', 'drop'].forEach(eventName => uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false));
-        uploadArea.addEventListener('drop', e => { if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]); }, false);
-        fileInput.addEventListener('change', e => { if (e.target.files.length > 0) handleFile(e.target.files[0]); });
+        ['dragenter', 'dragover'].forEach(eventName =>
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false));
+        ['dragleave', 'drop'].forEach(eventName =>
+            uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false));
+        uploadArea.addEventListener('drop', e => {
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        }, false);
+        fileInput.addEventListener('change', e => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function setStatus(text, type = '') {
+            statusMsg.textContent = text;
+            statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+        }
 
         async function handleFile(file) {
-            const isHeicFile = file.type === 'image/heic' || file.type === 'image/heif' || file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
-            if (!file.type.startsWith('image/') && !isHeicFile) {
-                alert('请选择有效的图片文件！');
+            const isHeicFile = file.type === 'image/heic' || file.type === 'image/heif' ||
+                             file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
+            const isSvgFile = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+
+            if (!file.type.startsWith('image/') && !isHeicFile && !isSvgFile) {
+                alert('Please select a valid image file.');
                 return;
             }
+
             currentFile = file;
             isHeic = isHeicFile;
+            convertedPreviewBlob = null;
+            setStatus('');
 
             try {
                 let displayBlob = file;
                 if (isHeic) {
+                    setStatus('Decoding HEIC file...');
                     displayBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.8 });
+                    convertedPreviewBlob = displayBlob;
+                    setStatus('');
                 }
+
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     previewImage.src = e.target.result;
@@ -160,8 +360,9 @@
                 };
                 reader.readAsDataURL(displayBlob);
             } catch (error) {
-                console.error("文件读取/解码错误:", error);
-                alert("图片解析失败，请检查文件是否损坏。");
+                console.error("File read/decode error:", error);
+                alert("Failed to parse image. The file may be corrupted or unsupported.");
+                setStatus('Parse failed', 'error');
             }
         }
 
@@ -170,71 +371,127 @@
         });
 
         formatSelect.addEventListener('change', function() {
-            const val = this.value;
-            if (['image/png', 'image/bmp', 'image/x-icon'].includes(val)) {
-                qualityGroup.style.opacity = '0.5';
+            const losslessFormats = ['image/png', 'image/bmp', 'image/x-icon', 'image/svg+xml'];
+            if (losslessFormats.includes(this.value)) {
+                qualityGroup.classList.add('disabled');
                 qualityRange.disabled = true;
             } else {
-                qualityGroup.style.opacity = '1';
+                qualityGroup.classList.remove('disabled');
                 qualityRange.disabled = false;
             }
         });
 
-        // --- 核心转换逻辑 ---
+        // --- Core Conversion Logic ---
         convertBtn.addEventListener('click', async function() {
             if (!currentFile) return;
 
             const targetFormat = formatSelect.value;
             const quality = parseFloat(qualityRange.value);
 
-            let img = new Image();
+            convertBtn.disabled = true;
+            convertBtn.textContent = 'Converting...';
+            setStatus('Processing...');
 
-            img.onload = async function() {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            try {
+                let img = new Image();
+                const sourceSrc = (isHeic && convertedPreviewBlob)
+                    ? URL.createObjectURL(convertedPreviewBlob)
+                    : previewImage.src;
 
-                if (targetFormat === 'image/jpeg') {
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = sourceSrc;
+                });
+
+                // Handle SVG source with zero natural dimensions
+                let drawWidth = img.naturalWidth;
+                let drawHeight = img.naturalHeight;
+                if (!drawWidth || !drawHeight) {
+                    if (currentFile.type === 'image/svg+xml' || currentFile.name.toLowerCase().endsWith('.svg')) {
+                        const svgText = await currentFile.text();
+                        const parser = new DOMParser();
+                        const svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
+                        const svgEl = svgDoc.documentElement;
+                        const vb = svgEl.getAttribute('viewBox');
+                        if (vb) {
+                            const parts = vb.split(/[\s,]+/).map(Number);
+                            if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+                                drawWidth = parts[2];
+                                drawHeight = parts[3];
+                            }
+                        }
+                        if (!drawWidth || !drawHeight) {
+                            const w = parseFloat(svgEl.getAttribute('width'));
+                            const h = parseFloat(svgEl.getAttribute('height'));
+                            if (w > 0 && h > 0) { drawWidth = w; drawHeight = h; }
+                        }
+                    }
+                    if (!drawWidth || !drawHeight) { drawWidth = 800; drawHeight = 600; }
                 }
-                ctx.drawImage(img, 0, 0);
 
-                let blob;
-                if (targetFormat === 'image/bmp') {
-                    blob = canvasToBMP(canvas);
-                } else if (targetFormat === 'image/x-icon') {
-                    blob = await canvasToICO(img);
+                // SVG target: embed as raster inside SVG wrapper
+                if (targetFormat === 'image/svg+xml') {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = drawWidth;
+                    canvas.height = drawHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, drawWidth, drawHeight);
+                    const pngDataUrl = canvas.toDataURL('image/png');
+
+                    const svgContent = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${drawWidth}" height="${drawHeight}" viewBox="0 0 ${drawWidth} ${drawHeight}">\n  <image width="${drawWidth}" height="${drawHeight}" href="${pngDataUrl}"/>\n</svg>`;
+                    const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+                    triggerDownload(blob, 'svg');
                 } else {
-                    blob = await new Promise(r => canvas.toBlob(r, targetFormat, quality));
+                    // Non-SVG targets: Canvas pipeline
+                    const canvas = document.createElement('canvas');
+                    canvas.width = drawWidth;
+                    canvas.height = drawHeight;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+                    if (targetFormat === 'image/jpeg') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+
+                    ctx.drawImage(img, 0, 0, drawWidth, drawHeight);
+
+                    let blob;
+                    if (targetFormat === 'image/bmp') {
+                        blob = canvasToBMP(canvas);
+                    } else if (targetFormat === 'image/x-icon') {
+                        blob = await canvasToICO(img, drawWidth, drawHeight);
+                    } else {
+                        blob = await new Promise(r => canvas.toBlob(r, targetFormat, quality));
+                    }
+                    const ext = targetFormat.split('/')[1].replace('jpeg', 'jpg').replace('x-icon', 'ico');
+                    triggerDownload(blob, ext);
                 }
 
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-
-                const originalName = currentFile.name.substring(0, currentFile.name.lastIndexOf('.')) || currentFile.name;
-                let ext = targetFormat.split('/')[1].replace('jpeg', 'jpg').replace('x-icon', 'ico');
-                a.download = `${originalName}_converted.${ext}`;
-
-                document.body.appendChild(a);
-                a.click();
-
-                setTimeout(() => {
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 100);
-            };
-
-            if (isHeic) {
-                const heicConvertedBlob = await heic2any({ blob: currentFile, toType: "image/jpeg" });
-                img.src = URL.createObjectURL(heicConvertedBlob);
-            } else {
-                img.src = previewImage.src;
+                setStatus('Conversion complete!', 'success');
+            } catch (error) {
+                console.error('Conversion failed:', error);
+                setStatus('Conversion failed. Please try again.', 'error');
+                alert('An error occurred during conversion: ' + error.message);
+            } finally {
+                convertBtn.disabled = false;
+                convertBtn.textContent = 'Convert & Download';
             }
         });
 
+        function triggerDownload(blob, ext) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const originalName = currentFile.name.substring(0, currentFile.name.lastIndexOf('.')) || currentFile.name;
+            a.download = `${originalName}_converted.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
 
         function canvasToBMP(canvas) {
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -242,92 +499,76 @@
             const width = imgData.width;
             const height = imgData.height;
             const pixelData = imgData.data;
-
             const rowBytes = width * 4;
-            const fileSize = 54 + rowBytes * height; // 54 = 14(文件头) + 40(信息头)
+            const fileSize = 54 + rowBytes * height;
             const buffer = new ArrayBuffer(fileSize);
             const view = new DataView(buffer);
 
-            // 1. BITMAPFILEHEADER (14 bytes)
-            view.setUint8(0, 0x42); // 'B'
-            view.setUint8(1, 0x4D); // 'M'
+            view.setUint8(0, 0x42); view.setUint8(1, 0x4D);
             view.setUint32(2, fileSize, true);
             view.setUint32(6, 0, true);
-            view.setUint32(10, 54, true); // 像素数据偏移量
-
-            // 2. BITMAPINFOHEADER (40 bytes)
+            view.setUint32(10, 54, true);
             view.setUint32(14, 40, true);
             view.setUint32(18, width, true);
             view.setUint32(22, height, true);
-            view.setUint16(26, 1, true); // 平面数
-            view.setUint16(28, 32, true); // 位深度 32-bit
-            view.setUint32(30, 0, true); // 压缩方式 (BI_RGB)
+            view.setUint16(26, 1, true);
+            view.setUint16(28, 32, true);
+            view.setUint32(30, 0, true);
             view.setUint32(34, rowBytes * height, true);
             view.setUint32(38, 0, true);
             view.setUint32(42, 0, true);
             view.setUint32(46, 0, true);
             view.setUint32(50, 0, true);
 
-            // 3. 像素数据 (BMP 默认从下往上存储，且为 BGRA)
             let offset = 54;
             for (let y = height - 1; y >= 0; y--) {
                 for (let x = 0; x < width; x++) {
                     const i = (y * width + x) * 4;
-                    view.setUint8(offset++, pixelData[i + 2]); // B
-                    view.setUint8(offset++, pixelData[i + 1]); // G
-                    view.setUint8(offset++, pixelData[i]);     // R
-                    view.setUint8(offset++, pixelData[i + 3]); // A
+                    view.setUint8(offset++, pixelData[i + 2]);
+                    view.setUint8(offset++, pixelData[i + 1]);
+                    view.setUint8(offset++, pixelData[i]);
+                    view.setUint8(offset++, pixelData[i + 3]);
                 }
             }
             return new Blob([buffer], { type: 'image/bmp' });
         }
 
-
-        async function canvasToICO(img) {
+        async function canvasToICO(img, srcWidth, srcHeight) {
             const sizes = [16, 32, 48, 64, 128, 256];
             const pngBuffers = [];
-
             for (const size of sizes) {
                 const c = document.createElement('canvas');
-                c.width = size;
-                c.height = size;
+                c.width = size; c.height = size;
                 const ctx = c.getContext('2d');
-                ctx.drawImage(img, 0, 0, size, size);
+                ctx.drawImage(img, 0, 0, srcWidth, srcHeight, 0, 0, size, size);
                 const blob = await new Promise(r => c.toBlob(r, 'image/png'));
                 pngBuffers.push({ size, buffer: new Uint8Array(await blob.arrayBuffer()) });
             }
 
-
             let totalSize = 6 + pngBuffers.length * 16;
             pngBuffers.forEach(p => totalSize += p.buffer.length);
-
             const icoBuffer = new ArrayBuffer(totalSize);
             const view = new DataView(icoBuffer);
             const u8View = new Uint8Array(icoBuffer);
 
-            // 1. ICONDIR (6 bytes)
-            view.setUint16(0, 0, true); // Reserved
-            view.setUint16(2, 1, true); // Type: 1 for ICO
-            view.setUint16(4, pngBuffers.length, true); // Image count
+            view.setUint16(0, 0, true);
+            view.setUint16(2, 1, true);
+            view.setUint16(4, pngBuffers.length, true);
 
-            // 2. ICONDIRENTRY (16 bytes each)
             let offset = 6 + pngBuffers.length * 16;
             pngBuffers.forEach((p, index) => {
                 const entryOffset = 6 + index * 16;
-                u8View[entryOffset] = p.size >= 256 ? 0 : p.size; // Width
-                u8View[entryOffset + 1] = p.size >= 256 ? 0 : p.size; // Height
-                u8View[entryOffset + 2] = 0; // Color palette
-                u8View[entryOffset + 3] = 0; // Reserved
-                view.setUint16(entryOffset + 4, 1, true); // Planes
-                view.setUint16(entryOffset + 6, 32, true); // Bit count
-                view.setUint32(entryOffset + 8, p.buffer.length, true); // Bytes in resource
-                view.setUint32(entryOffset + 12, offset, true); // Image offset
-
-                // 3. 写入 PNG 数据
+                u8View[entryOffset] = p.size >= 256 ? 0 : p.size;
+                u8View[entryOffset + 1] = p.size >= 256 ? 0 : p.size;
+                u8View[entryOffset + 2] = 0;
+                u8View[entryOffset + 3] = 0;
+                view.setUint16(entryOffset + 4, 1, true);
+                view.setUint16(entryOffset + 6, 32, true);
+                view.setUint32(entryOffset + 8, p.buffer.length, true);
+                view.setUint32(entryOffset + 12, offset, true);
                 u8View.set(p.buffer, offset);
                 offset += p.buffer.length;
             });
-
             return new Blob([icoBuffer], { type: 'image/x-icon' });
         }
     </script>
